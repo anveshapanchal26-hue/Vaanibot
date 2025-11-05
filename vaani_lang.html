@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Vaani - Voice AI</title>
+<style>
+    body { 
+        background-color: #000; 
+        color: #fff; 
+        font-family: Arial, sans-serif; 
+        text-align: center; 
+        padding-top: 50px;
+    }
+    #userText, #botText {
+        margin-top: 20px;
+        font-size: 18px;
+    }
+</style>
+</head>
+<body>
+<h1>Vaani</h1>
+<div id="userText"></div>
+<div id="botText"></div>
+
+<script>
+const synth = window.speechSynthesis;
+
+// Get language code from URL
+function getLanguageFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    const lang = params.get('lang');
+    if(lang) return lang;
+    return 'hi-IN'; // default
+}
+
+// Speak text in selected language
+function speak(text, lang='hi-IN') {
+    if(!synth) return;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = lang;
+    synth.speak(utterance);
+}
+
+// Generate basic bot responses
+function generateBotResponse(input, lang='hi-IN') {
+    input = input.toLowerCase();
+
+    if(lang === 'hi-IN'){
+        if(input.includes("नमस्ते") || input.includes("हेलो")) return "नमस्ते! मैं आपकी कैसे मदद कर सकती हूँ?";
+        if(input.includes("तुम्हारा नाम")) return "मेरा नाम वाणी है!";
+        if(input.includes("समय")) return `समय है ${new Date().toLocaleTimeString()}`;
+        if(input.includes("बाय") || input.includes("अलविदा")) return "अलविदा! आपका दिन शुभ हो!";
+        return "मैं अभी सीख रही हूँ। कृपया कुछ और पूछिए।";
+    }
+
+    if(lang === 'gu-IN'){
+        if(input.includes("હેલો") || input.includes("નમસ્તે")) return "નમસ્તે! હું તમારી મદદ માટે અહીં છું!";
+        if(input.includes("તમારું નામ")) return "મારું નામ વાણી છે!";
+        return "હું હજુ શીખી રહી છું. કૃપા કરીને બીજી વાત પૂછો.";
+    }
+
+    if(lang === 'mr-IN'){
+        if(input.includes("नमस्कार") || input.includes("हॅलो")) return "नमस्कार! मी तुम्हाला कशी मदत करू शकते?";
+        if(input.includes("तुझे नाव")) return "माझं नाव वाणी आहे!";
+        return "मी अजून शिकत आहे. कृपया काही वेगळं विचारा.";
+    }
+
+    if(lang === 'bn-IN'){
+        if(input.includes("হ্যালো") || input.includes("নমস্কার")) return "নমস্কার! আমি আপনার সহকারী ভয়েস এআই, কিভাবে সাহায্য করতে পারি?";
+        if(input.includes("তোমার নাম")) return "আমার নাম ভাণী!";
+        return "আমি এখনো শিখছি। দয়া করে অন্য কিছু জিজ্ঞাসা করুন।";
+    }
+
+    if(lang === 'ml-IN'){
+        if(input.includes("ഹലോ") || input.includes("നമസ്കാരം")) return "നമസ്കാരം! ഞാൻ നിങ്ങളുടെ വോയ്സ് അസിസ്റ്റന്റ് വാണി ആകുന്നു. എങ്ങനെ സഹായിക്കണം?";
+        if(input.includes("നിന്റെ പേര്")) return "എന്റെ പേര് വാണി!";
+        return "ഞാൻ ഇനിയും പഠിച്ചുകൊണ്ടിരിക്കുന്നു. മറ്റൊന്ന് ചോദിക്കൂ.";
+    }
+
+    if(lang === 'kn-IN'){
+        if(input.includes("ಹಲೋ") || input.includes("ನಮಸ್ಕಾರ")) return "ನಮಸ್ಕಾರ! ನಾನು ನಿಮ್ಮ ವಾಣಿ, ನಾನು ಹೇಗೆ ಸಹಾಯ ಮಾಡಬಹುದು?";
+        if(input.includes("ನಿಮ್ಮ ಹೆಸರು")) return "ನನ್ನ ಹೆಸರು ವಾಣಿ!";
+        return "ನಾನು ಇನ್ನೂ ಕಲಿಯುತ್ತಿದ್ದೇನೆ. ದಯವಿಟ್ಟು ಬೇರೆ ಏನಾದರೂ ಕೇಳಿ.";
+    }
+
+    if(lang === 'pa-IN'){
+        if(input.includes("ਹੈਲੋ") || input.includes("ਸਤ ਸ੍ਰੀ ਅਕਾਲ")) return "ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਤੁਹਾਡੀ ਵੋਇਸ ਸਹਾਇਕ ਵਾਣੀ ਹਾਂ। ਮੈਂ ਤੁਹਾਡੀ ਕਿਵੇਂ ਸਹਾਇਤਾ ਕਰ ਸਕਦੀ ਹਾਂ?";
+        if(input.includes("ਤੁਹਾਡਾ ਨਾਮ")) return "ਮੇਰਾ ਨਾਮ ਵਾਣੀ ਹੈ!";
+        return "ਮੈਂ ਹੁਣ ਵੀ ਸਿੱਖ ਰਹੀ ਹਾਂ। ਕਿਰਪਾ ਕਰਕੇ ਕੁਝ ਹੋਰ ਪੁੱਛੋ।";
+    }
+
+    if(lang === 'ta-IN'){
+        if(input.includes("ஹலோ") || input.includes("வணக்கம்")) return "வணக்கம்! நான் உங்கள் வாணி, எப்படி உதவலாம்?";
+        if(input.includes("உங்கள் பெயர்")) return "எனது பெயர் வாணி!";
+        return "நான் இன்னும் கற்றுக் கொண்டிருக்கிறேன். வேறு ஏதாவது கேளுங்கள்.";
+    }
+
+    return "Sorry, I didn't understand.";
+}
+
+// Start voice recognition
+function startRecognition(lang='hi-IN') {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SpeechRecognition){
+        alert("Your browser does not support Speech Recognition. Use Chrome or Edge.");
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = lang;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.start();
+
+    recognition.onresult = function(event){
+        const transcript = event.results[0][0].transcript;
+        const response = generateBotResponse(transcript, lang);
+
+        document.getElementById('userText').innerText = "You said: " + transcript;
+        document.getElementById('botText').innerText = "Vaani says: " + response;
+
+        speak(response, lang);
+        
+        // Automatically start listening again for continuous conversation
+        recognition.stop();
+        setTimeout(()=>startRecognition(lang), 500);
+    }
+
+    recognition.onerror = function(event){
+        const errMsg = "Sorry, I didn't catch that. Please try again.";
+        document.getElementById('botText').innerText = errMsg;
+        speak(errMsg, lang);
+        
+        // Retry listening
+        recognition.stop();
+        setTimeout(()=>startRecognition(lang), 500);
+    }
+}
+
+// Auto greeting and start listening
+function autoGreetingAndListen(lang){
+    let greeting = "";
+    switch(lang){
+        case 'hi-IN': greeting = "नमस्ते! मैं वाणी हूँ, आपकी आवाज़ सहायक।"; break;
+        case 'gu-IN': greeting = "નમસ્તે! હું તમારી મદદ માટે વાણી છું."; break;
+        case 'mr-IN': greeting = "नमस्कार! मी वाणी आहे, तुमची व्हॉईस सहाय्यक."; break;
+        case 'bn-IN': greeting = "নমস্কার! আমি ভাণী, আপনার সহকারী।"; break;
+        case 'ml-IN': greeting = "നമസ്കാരം! ഞാൻ വാണി, നിങ്ങളുടെ വോയ്സ് അസിസ്റ്റന്റ്."; break;
+        case 'kn-IN': greeting = "ನಮಸ್ಕಾರ! ನಾನು ವಾಣಿ, ನಿಮ್ಮ ವಾಯ್ಸ್ ಸಹಾಯಕ."; break;
+        case 'pa-IN': greeting = "ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਵਾਣੀ, ਤੁਹਾਡੀ ਵੋਇਸ ਸਹਾਇਕ ਹਾਂ।"; break;
+        case 'ta-IN': greeting = "வணக்கம்! நான் வாணி, உங்கள் குரல் உதவியாளர்."; break;
+        default: greeting = "Hello! I am Vaani, your voice assistant.";
+    }
+    document.getElementById('botText').innerText = greeting;
+    speak(greeting, lang);
+
+    // Start listening after greeting
+    setTimeout(()=>startRecognition(lang), 1500); // Wait 1.5 sec for greeting to finish
+}
+
+// On page load
+window.onload = function(){
+    const lang = getLanguageFromURL();
+    autoGreetingAndListen(lang);
+}
+</script>
+
+</body>
+</html>
